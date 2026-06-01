@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Temperature Converter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-light: #E1F5EE;
+      --green-mid:   #1D9E75;
+      --green-dark:  #085041;
+      --green-accent:#5DCAA5;
+      --bg:          #0d1f1a;
+      --surface:     #122219;
+      --surface2:    #1a2e24;
+      --text:        #e8f5f0;
+      --muted:       #6aaa8e;
+      --border:      rgba(93,202,165,0.2);
+      --radius:      14px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* decorative background blobs */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+      pointer-events: none;
+    }
+    body::before {
+      width: 400px; height: 400px;
+      background: var(--green-mid);
+      top: -100px; left: -100px;
+    }
+    body::after {
+      width: 300px; height: 300px;
+      background: var(--green-accent);
+      bottom: -80px; right: -60px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--green-accent);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-family: 'Space Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .input-wrap {
+      position: relative;
+      margin-bottom: 1.25rem;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      height: 52px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 20px;
+      padding: 0 52px 0 16px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-wrap input::placeholder { color: rgba(106,170,142,0.4); }
+
+    .input-wrap input:focus {
+      border-color: var(--green-accent);
+      box-shadow: 0 0 0 3px rgba(93,202,165,0.12);
+    }
+
+    .input-wrap .unit-tag {
+      position: absolute;
+      right: 14px; top: 50%;
+      transform: translateY(-50%);
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      color: var(--green-accent);
+      pointer-events: none;
+    }
+
+    /* unit selector */
+    .unit-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+
+    .unit-btn {
+      height: 44px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.18s;
+      letter-spacing: 0.04em;
+    }
+
+    .unit-btn:hover { border-color: var(--green-accent); color: var(--text); }
+
+    .unit-btn.active {
+      background: var(--green-mid);
+      border-color: var(--green-mid);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(29,158,117,0.3);
+    }
+
+    .convert-btn {
+      width: 100%;
+      height: 52px;
+      background: var(--green-mid);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.12s, box-shadow 0.18s;
+      box-shadow: 0 4px 20px rgba(29,158,117,0.35);
+      margin-bottom: 1.25rem;
+    }
+
+    .convert-btn:hover {
+      background: #0F6E56;
+      box-shadow: 0 6px 24px rgba(29,158,117,0.45);
+    }
+
+    .convert-btn:active { transform: scale(0.98); }
+
+    /* error */
+    .error-msg {
+      font-size: 12px;
+      color: #E24B4A;
+      min-height: 18px;
+      margin-bottom: 0.75rem;
+      padding-left: 2px;
+    }
+
+    /* results */
+    .results {
+      display: none;
+      animation: fadeUp 0.35s ease both;
+    }
+
+    .results.visible { display: block; }
+
+    .results-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .res-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      transition: border-color 0.2s;
+    }
+
+    .res-item.highlight {
+      border-color: var(--green-accent);
+      background: rgba(29,158,117,0.08);
+    }
+
+    .res-item.span2 { grid-column: span 2; }
+
+    .res-unit {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .res-val {
+      font-family: 'Space Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .res-item.highlight .res-val { color: var(--green-accent); }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.5rem 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <span class="badge">Level 1 — Task 3</span>
+  <h1>Temp<br>Converter</h1>
+  <p class="subtitle">Fahrenheit · Celsius · Kelvin</p>
+
+  <p class="field-label">Temperature value</p>
+  <div class="input-wrap">
+    <input type="number" id="tempInput" placeholder="Enter value…" step="any" />
+    <span class="unit-tag" id="unitTag">°C</span>
+  </div>
+
+  <p class="field-label">Input unit</p>
+  <div class="unit-group">
+    <button class="unit-btn active" data-unit="C" onclick="setUnit(this)">°C Celsius</button>
+    <button class="unit-btn" data-unit="F" onclick="setUnit(this)">°F Fahrenheit</button>
+    <button class="unit-btn" data-unit="K" onclick="setUnit(this)">K Kelvin</button>
+  </div>
+
+  <p class="error-msg" id="errMsg"></p>
+
+  <button class="convert-btn" onclick="convert()">↳ CONVERT</button>
+
+  <div class="results" id="results">
+    <div class="divider"></div>
+    <p class="results-label">Converted values</p>
+    <div class="results-grid">
+      <div class="res-item" id="boxC">
+        <p class="res-unit">Celsius</p>
+        <p class="res-val" id="valC">—</p>
+      </div>
+      <div class="res-item" id="boxF">
+        <p class="res-unit">Fahrenheit</p>
+        <p class="res-val" id="valF">—</p>
+      </div>
+      <div class="res-item span2" id="boxK">
+        <p class="res-unit">Kelvin</p>
+        <p class="res-val" id="valK">—</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedUnit = 'C';
+  const unitSymbols = { C: '°C', F: '°F', K: 'K' };
+
+  function setUnit(btn) {
+    document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedUnit = btn.dataset.unit;
+    document.getElementById('unitTag').textContent = unitSymbols[selectedUnit];
+    document.getElementById('errMsg').textContent = '';
+    document.getElementById('results').classList.remove('visible');
+    ['boxC','boxF','boxK'].forEach(id => document.getElementById(id).classList.remove('highlight'));
+  }
+
+  function convert() {
+    const raw = document.getElementById('tempInput').value.trim();
+    const err = document.getElementById('errMsg');
+
+    if (raw === '' || isNaN(Number(raw))) {
+      err.textContent = '⚠ Please enter a valid number.';
+      document.getElementById('results').classList.remove('visible');
+      return;
+    }
+
+    const val = parseFloat(raw);
+    let C, F, K;
+
+    if (selectedUnit === 'C') {
+      C = val; F = val * 9 / 5 + 32; K = val + 273.15;
+    } else if (selectedUnit === 'F') {
+      C = (val - 32) * 5 / 9; F = val; K = C + 273.15;
+    } else {
+      if (val < 0) { err.textContent = '⚠ Kelvin cannot be negative.'; return; }
+      K = val; C = val - 273.15; F = C * 9 / 5 + 32;
+    }
+
+    err.textContent = '';
+    document.getElementById('valC').textContent = C.toFixed(2) + ' °C';
+    document.getElementById('valF').textContent = F.toFixed(2) + ' °F';
+    document.getElementById('valK').textContent = K.toFixed(2) + ' K';
+
+    ['boxC','boxF','boxK'].forEach(id => document.getElementById(id).classList.remove('highlight'));
+    const map = { C: 'boxC', F: 'boxF', K: 'boxK' };
+    document.getElementById(map[selectedUnit]).classList.add('highlight');
+
+    document.getElementById('results').classList.add('visible');
+  }
+
+  document.getElementById('tempInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') convert();
+  });
+</script>
+</body>
+</html>
